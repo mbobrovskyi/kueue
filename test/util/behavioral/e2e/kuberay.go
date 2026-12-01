@@ -36,6 +36,19 @@ import (
 
 const rayActorNamespace = "kueue-e2e"
 
+// FastAutoscalerOptions returns Ray autoscaler options that remove idle
+// workers after 1 second and run the autoscaler loop every second, so
+// autoscaling e2e tests do not wait for the default intervals.
+func FastAutoscalerOptions() *rayv1.AutoscalerOptions {
+	return &rayv1.AutoscalerOptions{
+		IdleTimeoutSeconds: new(int32(1)),
+		Env: []corev1.EnvVar{{
+			Name:  "AUTOSCALER_UPDATE_INTERVAL_S",
+			Value: "1",
+		}},
+	}
+}
+
 // GetRayClusterHeadPod returns the only head Pod associated with the RayCluster.
 func GetRayClusterHeadPod(ctx context.Context, c client.Client, rayClusterKey client.ObjectKey) (*corev1.Pod, error) {
 	pods := &corev1.PodList{}
