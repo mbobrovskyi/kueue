@@ -55,14 +55,10 @@ func TestFinish(t *testing.T) {
 		patchErr error
 	}
 
-	type want struct {
-		wl  *kueue.Workload
-		err error
-	}
-
 	tests := map[string]struct {
-		args args
-		want want
+		args         args
+		wantWorkload *kueue.Workload
+		wantErr      error
 	}{
 		"finish workload": {
 			args: args{
@@ -70,18 +66,16 @@ func TestFinish(t *testing.T) {
 				reason:  baseReason,
 				message: baseMessage,
 			},
-			want: want{
-				wl: baseWl.Clone().
-					ResourceVersion("2").
-					Condition(metav1.Condition{
-						Type:               kueue.WorkloadFinished,
-						Status:             metav1.ConditionTrue,
-						LastTransitionTime: metav1.NewTime(now),
-						Reason:             baseReason,
-						Message:            baseMessage,
-					}).
-					Obj(),
-			},
+			wantWorkload: baseWl.Clone().
+				ResourceVersion("2").
+				Condition(metav1.Condition{
+					Type:               kueue.WorkloadFinished,
+					Status:             metav1.ConditionTrue,
+					LastTransitionTime: metav1.NewTime(now),
+					Reason:             baseReason,
+					Message:            baseMessage,
+				}).
+				Obj(),
 		},
 		"already finished workload": {
 			args: args{
@@ -89,9 +83,7 @@ func TestFinish(t *testing.T) {
 				reason:  "OtherReason",
 				message: "Other Message",
 			},
-			want: want{
-				wl: baseWl.Clone().FinishedAt(now).Obj(),
-			},
+			wantWorkload: baseWl.Clone().FinishedAt(now).Obj(),
 		},
 		"error on finish": {
 			args: args{
@@ -100,10 +92,8 @@ func TestFinish(t *testing.T) {
 				message:  baseMessage,
 				patchErr: errTest,
 			},
-			want: want{
-				wl:  baseWl.DeepCopy(),
-				err: errTest,
-			},
+			wantWorkload: baseWl.DeepCopy(),
+			wantErr:      errTest,
 		},
 	}
 	for name, tc := range tests {
@@ -126,7 +116,7 @@ func TestFinish(t *testing.T) {
 			fakeClock := testingclock.NewFakeClock(now)
 
 			gotErr := Finish(ctx, cl, tc.args.wl, tc.args.reason, tc.args.message, fakeClock)
-			if diff := cmp.Diff(tc.want.err, gotErr, cmpopts.EquateErrors()); diff != "" {
+			if diff := cmp.Diff(tc.wantErr, gotErr, cmpopts.EquateErrors()); diff != "" {
 				t.Errorf("Unexpected error (-want,+got):\n%s", diff)
 			}
 
@@ -135,7 +125,7 @@ func TestFinish(t *testing.T) {
 				t.Fatalf("Failed obtaining updated object: %v", err)
 			}
 
-			if diff := cmp.Diff(tc.want.wl, updatedWl, cmpopts.SortSlices(func(a, b metav1.Condition) bool {
+			if diff := cmp.Diff(tc.wantWorkload, updatedWl, cmpopts.SortSlices(func(a, b metav1.Condition) bool {
 				return a.Type < b.Type
 			})); diff != "" {
 				t.Errorf("Unexpected workload (-want,+got):\n%s", diff)

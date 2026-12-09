@@ -250,17 +250,13 @@ func TestPatchStatus(t *testing.T) {
 		opts   []PatchStatusOption
 	}
 
-	type want struct {
-		wl  *kueue.Workload
-		err error
-	}
-
 	tests := map[string]struct {
 		skipApplyPatch bool
 		skipMergePatch bool
 		conflict       bool
 		args           args
-		want           want
+		wantWorkload   *kueue.Workload
+		wantErr        error
 	}{
 		"update returns true": {
 			args: args{
@@ -270,9 +266,7 @@ func TestPatchStatus(t *testing.T) {
 					return true, nil
 				},
 			},
-			want: want{
-				wl: baseWl.Clone().ResourceVersion("3").Condition(baseCond).Obj(),
-			},
+			wantWorkload: baseWl.Clone().ResourceVersion("3").Condition(baseCond).Obj(),
 		},
 		"update returns true with conflict error": {
 			conflict: true,
@@ -283,10 +277,8 @@ func TestPatchStatus(t *testing.T) {
 					return true, nil
 				},
 			},
-			want: want{
-				wl:  baseWl.Clone().ResourceVersion("3").Obj(),
-				err: errTestConflict,
-			},
+			wantWorkload: baseWl.Clone().ResourceVersion("3").Obj(),
+			wantErr:      errTestConflict,
 		},
 		"update returns true with conflict error and WithLooseOnApply options": {
 			skipMergePatch: true,
@@ -299,9 +291,7 @@ func TestPatchStatus(t *testing.T) {
 				},
 				opts: []PatchStatusOption{WithLooseOnApply()},
 			},
-			want: want{
-				wl: baseWl.Clone().ResourceVersion("4").Condition(baseCond).Obj(),
-			},
+			wantWorkload: baseWl.Clone().ResourceVersion("4").Condition(baseCond).Obj(),
 		},
 		"update returns true with conflict error and WithRetryOnConflict options": {
 			skipApplyPatch: true,
@@ -314,9 +304,7 @@ func TestPatchStatus(t *testing.T) {
 				},
 				opts: []PatchStatusOption{WithRetryOnConflict()},
 			},
-			want: want{
-				wl: baseWl.Clone().ResourceVersion("4").Condition(baseCond).Obj(),
-			},
+			wantWorkload: baseWl.Clone().ResourceVersion("4").Condition(baseCond).Obj(),
 		},
 		"update returns true with conflict error and WithLooseOnApply then WithStrictApply options": {
 			skipMergePatch: true,
@@ -329,10 +317,8 @@ func TestPatchStatus(t *testing.T) {
 				},
 				opts: []PatchStatusOption{WithLooseOnApply(), WithStrictApply()},
 			},
-			want: want{
-				wl:  baseWl.Clone().ResourceVersion("3").Obj(),
-				err: errTestConflict,
-			},
+			wantWorkload: baseWl.Clone().ResourceVersion("3").Obj(),
+			wantErr:      errTestConflict,
 		},
 		"update returns true with conflict error and StrictPatch cleared then WithStrictPatch options": {
 			skipApplyPatch: true,
@@ -345,10 +331,8 @@ func TestPatchStatus(t *testing.T) {
 				},
 				opts: []PatchStatusOption{func(o *patchStatusOptions) { o.StrictPatch = false }, WithStrictPatch()},
 			},
-			want: want{
-				wl:  baseWl.Clone().ResourceVersion("3").Obj(),
-				err: errTestConflict,
-			},
+			wantWorkload: baseWl.Clone().ResourceVersion("3").Obj(),
+			wantErr:      errTestConflict,
 		},
 		"update returns false": {
 			args: args{
@@ -358,9 +342,7 @@ func TestPatchStatus(t *testing.T) {
 					return false, nil
 				},
 			},
-			want: want{
-				wl: baseWl.DeepCopy(),
-			},
+			wantWorkload: baseWl.DeepCopy(),
 		},
 		"update returns true with not found error": {
 			conflict: true,
@@ -371,10 +353,8 @@ func TestPatchStatus(t *testing.T) {
 					return true, errTestNotFound
 				},
 			},
-			want: want{
-				wl:  baseWl.DeepCopy(),
-				err: errTestNotFound,
-			},
+			wantWorkload: baseWl.DeepCopy(),
+			wantErr:      errTestNotFound,
 		},
 		"update returns false with not found error": {
 			conflict: true,
@@ -385,10 +365,8 @@ func TestPatchStatus(t *testing.T) {
 					return false, errTestNotFound
 				},
 			},
-			want: want{
-				wl:  baseWl.DeepCopy(),
-				err: errTestNotFound,
-			},
+			wantWorkload: baseWl.DeepCopy(),
+			wantErr:      errTestNotFound,
 		},
 	}
 	for name, tc := range tests {
@@ -452,7 +430,7 @@ func TestPatchStatus(t *testing.T) {
 					Build()
 
 				gotErr := PatchStatus(ctx, cl, wl, "test-owner", tc.args.update, tc.args.opts...)
-				if diff := cmp.Diff(tc.want.err, gotErr); diff != "" {
+				if diff := cmp.Diff(tc.wantErr, gotErr); diff != "" {
 					t.Errorf("Unexpected error (-want/+got)\n%s", diff)
 				}
 
@@ -461,7 +439,7 @@ func TestPatchStatus(t *testing.T) {
 					t.Fatalf("Failed obtaining updated object: %v", err)
 				}
 
-				if diff := cmp.Diff(tc.want.wl, updatedWl, cmpopts.EquateEmpty(), cmpopts.IgnoreFields(metav1.ObjectMeta{}, "Labels")); diff != "" {
+				if diff := cmp.Diff(tc.wantWorkload, updatedWl, cmpopts.EquateEmpty(), cmpopts.IgnoreFields(metav1.ObjectMeta{}, "Labels")); diff != "" {
 					t.Errorf("Unexpected status after updating (-want,+got):\n%s", diff)
 				}
 			})
@@ -490,17 +468,13 @@ func TestPatchAdmissionStatus(t *testing.T) {
 		opts   []PatchStatusOption
 	}
 
-	type want struct {
-		wl  *kueue.Workload
-		err error
-	}
-
 	tests := map[string]struct {
 		skipApplyPatch bool
 		skipMergePatch bool
 		conflict       bool
 		args           args
-		want           want
+		wantWorkload   *kueue.Workload
+		wantErr        error
 	}{
 		"update returns true": {
 			args: args{
@@ -510,9 +484,7 @@ func TestPatchAdmissionStatus(t *testing.T) {
 					return true, nil
 				},
 			},
-			want: want{
-				wl: baseWl.Clone().ResourceVersion("3").Condition(baseCond).Obj(),
-			},
+			wantWorkload: baseWl.Clone().ResourceVersion("3").Condition(baseCond).Obj(),
 		},
 		"update returns true with unmanaged condition": {
 			skipMergePatch: true,
@@ -530,9 +502,7 @@ func TestPatchAdmissionStatus(t *testing.T) {
 					return true, nil
 				},
 			},
-			want: want{
-				wl: baseWl.Clone().ResourceVersion("3").Obj(),
-			},
+			wantWorkload: baseWl.Clone().ResourceVersion("3").Obj(),
 		},
 		"update returns true with conflict error": {
 			conflict: true,
@@ -543,10 +513,8 @@ func TestPatchAdmissionStatus(t *testing.T) {
 					return true, nil
 				},
 			},
-			want: want{
-				wl:  baseWl.Clone().ResourceVersion("3").Obj(),
-				err: errTestConflict,
-			},
+			wantWorkload: baseWl.Clone().ResourceVersion("3").Obj(),
+			wantErr:      errTestConflict,
 		},
 		"update returns true with conflict error and WithLooseOnApply options": {
 			skipMergePatch: true,
@@ -559,9 +527,7 @@ func TestPatchAdmissionStatus(t *testing.T) {
 				},
 				opts: []PatchStatusOption{WithLooseOnApply()},
 			},
-			want: want{
-				wl: baseWl.Clone().ResourceVersion("4").Condition(baseCond).Obj(),
-			},
+			wantWorkload: baseWl.Clone().ResourceVersion("4").Condition(baseCond).Obj(),
 		},
 		"update returns true with conflict error and WithRetryOnConflict options": {
 			skipApplyPatch: true,
@@ -574,9 +540,7 @@ func TestPatchAdmissionStatus(t *testing.T) {
 				},
 				opts: []PatchStatusOption{WithRetryOnConflict()},
 			},
-			want: want{
-				wl: baseWl.Clone().ResourceVersion("4").Condition(baseCond).Obj(),
-			},
+			wantWorkload: baseWl.Clone().ResourceVersion("4").Condition(baseCond).Obj(),
 		},
 		"update returns true with conflict error and WithLooseOnApply then WithStrictApply options": {
 			skipMergePatch: true,
@@ -589,10 +553,8 @@ func TestPatchAdmissionStatus(t *testing.T) {
 				},
 				opts: []PatchStatusOption{WithLooseOnApply(), WithStrictApply()},
 			},
-			want: want{
-				wl:  baseWl.Clone().ResourceVersion("3").Obj(),
-				err: errTestConflict,
-			},
+			wantWorkload: baseWl.Clone().ResourceVersion("3").Obj(),
+			wantErr:      errTestConflict,
 		},
 		"update returns true with conflict error and StrictPatch cleared then WithStrictPatch options": {
 			skipApplyPatch: true,
@@ -605,10 +567,8 @@ func TestPatchAdmissionStatus(t *testing.T) {
 				},
 				opts: []PatchStatusOption{func(o *patchStatusOptions) { o.StrictPatch = false }, WithStrictPatch()},
 			},
-			want: want{
-				wl:  baseWl.Clone().ResourceVersion("3").Obj(),
-				err: errTestConflict,
-			},
+			wantWorkload: baseWl.Clone().ResourceVersion("3").Obj(),
+			wantErr:      errTestConflict,
 		},
 		"update returns false": {
 			args: args{
@@ -618,9 +578,7 @@ func TestPatchAdmissionStatus(t *testing.T) {
 					return false, nil
 				},
 			},
-			want: want{
-				wl: baseWl.DeepCopy(),
-			},
+			wantWorkload: baseWl.DeepCopy(),
 		},
 		"update returns true with not found error": {
 			conflict: true,
@@ -631,10 +589,8 @@ func TestPatchAdmissionStatus(t *testing.T) {
 					return true, errTestNotFound
 				},
 			},
-			want: want{
-				wl:  baseWl.DeepCopy(),
-				err: errTestNotFound,
-			},
+			wantWorkload: baseWl.DeepCopy(),
+			wantErr:      errTestNotFound,
 		},
 		"update returns false with not found error": {
 			conflict: true,
@@ -645,10 +601,8 @@ func TestPatchAdmissionStatus(t *testing.T) {
 					return false, errTestNotFound
 				},
 			},
-			want: want{
-				wl:  baseWl.DeepCopy(),
-				err: errTestNotFound,
-			},
+			wantWorkload: baseWl.DeepCopy(),
+			wantErr:      errTestNotFound,
 		},
 	}
 	for name, tc := range tests {
@@ -712,7 +666,7 @@ func TestPatchAdmissionStatus(t *testing.T) {
 					Build()
 
 				gotErr := PatchAdmissionStatus(ctx, cl, wl, fakeClock, tc.args.update, tc.args.opts...)
-				if diff := cmp.Diff(tc.want.err, gotErr); diff != "" {
+				if diff := cmp.Diff(tc.wantErr, gotErr); diff != "" {
 					t.Errorf("Unexpected error (-want/+got)\n%s", diff)
 				}
 
@@ -721,7 +675,7 @@ func TestPatchAdmissionStatus(t *testing.T) {
 					t.Fatalf("Failed obtaining updated object: %v", err)
 				}
 
-				if diff := cmp.Diff(tc.want.wl, updatedWl, cmpopts.EquateEmpty(), cmpopts.IgnoreFields(metav1.ObjectMeta{}, "Labels")); diff != "" {
+				if diff := cmp.Diff(tc.wantWorkload, updatedWl, cmpopts.EquateEmpty(), cmpopts.IgnoreFields(metav1.ObjectMeta{}, "Labels")); diff != "" {
 					t.Errorf("Unexpected status after updating (-want,+got):\n%s", diff)
 				}
 			})
