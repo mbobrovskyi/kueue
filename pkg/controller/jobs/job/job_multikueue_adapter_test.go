@@ -364,12 +364,6 @@ func Test_multiKueueAdapter_SyncJob(t *testing.T) {
 		workloadName string
 		origin       string
 	}
-	type want struct {
-		err       bool
-		deferred  bool
-		localJob  *batchv1.Job
-		remoteJob *batchv1.Job
-	}
 
 	schema := runtime.NewScheme()
 	_ = scheme.AddToScheme(schema)
@@ -384,17 +378,18 @@ func Test_multiKueueAdapter_SyncJob(t *testing.T) {
 	}
 
 	tests := map[string]struct {
-		fields fields
-		args   args
-		want   want
+		fields        fields
+		args          args
+		wantErr       bool
+		wantDeferred  bool
+		wantLocalJob  *batchv1.Job
+		wantRemoteJob *batchv1.Job
 	}{
 		"FailureToRetrieveLocalJob": {
 			args: args{
 				localClient: fake.NewClientBuilder().Build(),
 			},
-			want: want{
-				err: true,
-			},
+			wantErr: true,
 		},
 		"FailureToRetrieveRemoteJob": {
 			args: args{
@@ -407,10 +402,8 @@ func Test_multiKueueAdapter_SyncJob(t *testing.T) {
 				}).Build(),
 				key: client.ObjectKeyFromObject(newJob().Obj()),
 			},
-			want: want{
-				err:      true,
-				localJob: newJob().ManagedBy("parent").Obj(),
-			},
+			wantErr:      true,
+			wantLocalJob: newJob().ManagedBy("parent").Obj(),
 		},
 		"RemoteJobNotFound": {
 			fields: fields{
@@ -422,12 +415,10 @@ func Test_multiKueueAdapter_SyncJob(t *testing.T) {
 				remoteClient: fake.NewClientBuilder().WithScheme(schema).Build(),
 				key:          client.ObjectKeyFromObject(newJob().Obj()),
 			},
-			want: want{
-				localJob: newJob().ManagedBy("parent").Obj(),
-				remoteJob: newJob().Label(kueue.MultiKueueOriginLabel, "").
-					PrebuiltWorkloadLabel("").
-					Obj(),
-			},
+			wantLocalJob: newJob().ManagedBy("parent").Obj(),
+			wantRemoteJob: newJob().Label(kueue.MultiKueueOriginLabel, "").
+				PrebuiltWorkloadLabel("").
+				Obj(),
 		},
 		"RemoteJobInProgress_LocalIsManagedButStillSuspended": {
 			args: args{
@@ -437,15 +428,13 @@ func Test_multiKueueAdapter_SyncJob(t *testing.T) {
 					Obj()).Build(),
 				key: client.ObjectKeyFromObject(newJob().Obj()),
 			},
-			want: want{
-				localJob: newJob().
-					ResourceVersion("2").
-					Condition(runningJobCondition).
-					Obj(),
-				remoteJob: newJob().
-					Condition(runningJobCondition).
-					Obj(),
-			},
+			wantLocalJob: newJob().
+				ResourceVersion("2").
+				Condition(runningJobCondition).
+				Obj(),
+			wantRemoteJob: newJob().
+				Condition(runningJobCondition).
+				Obj(),
 		},
 		"RemoteJobInProgress_LocalIsManagedAndUnsuspended": {
 			args: args{
@@ -455,16 +444,14 @@ func Test_multiKueueAdapter_SyncJob(t *testing.T) {
 					Obj()).Build(),
 				key: client.ObjectKeyFromObject(newJob().Obj()),
 			},
-			want: want{
-				localJob: newJob().
-					ResourceVersion("2").
-					Suspend(false).
-					Condition(runningJobCondition).
-					Obj(),
-				remoteJob: newJob().
-					Condition(runningJobCondition).
-					Obj(),
-			},
+			wantLocalJob: newJob().
+				ResourceVersion("2").
+				Suspend(false).
+				Condition(runningJobCondition).
+				Obj(),
+			wantRemoteJob: newJob().
+				Condition(runningJobCondition).
+				Obj(),
 		},
 		"RemoteJobFinished_Completed": {
 			args: args{
@@ -477,16 +464,14 @@ func Test_multiKueueAdapter_SyncJob(t *testing.T) {
 					Obj()).Build(),
 				key: client.ObjectKeyFromObject(newJob().Obj()),
 			},
-			want: want{
-				localJob: newJob().
-					Condition(batchv1.JobCondition{
-						Type:   batchv1.JobComplete,
-						Status: corev1.ConditionTrue,
-					}).
-					Suspend(false).
-					ResourceVersion("2").
-					Obj(),
-			},
+			wantLocalJob: newJob().
+				Condition(batchv1.JobCondition{
+					Type:   batchv1.JobComplete,
+					Status: corev1.ConditionTrue,
+				}).
+				Suspend(false).
+				ResourceVersion("2").
+				Obj(),
 		},
 		"RemoteJobFinished_Failed": {
 			args: args{
@@ -500,16 +485,14 @@ func Test_multiKueueAdapter_SyncJob(t *testing.T) {
 					Obj()).Build(),
 				key: client.ObjectKeyFromObject(newJob().Obj()),
 			},
-			want: want{
-				localJob: newJob().
-					Suspend(false).
-					Condition(batchv1.JobCondition{
-						Type:   batchv1.JobFailed,
-						Status: corev1.ConditionTrue,
-					}).
-					ResourceVersion("2").
-					Obj(),
-			},
+			wantLocalJob: newJob().
+				Suspend(false).
+				Condition(batchv1.JobCondition{
+					Type:   batchv1.JobFailed,
+					Status: corev1.ConditionTrue,
+				}).
+				ResourceVersion("2").
+				Obj(),
 		},
 		"ElasticJob_RemoteInSync": {
 			args: args{
@@ -525,17 +508,15 @@ func Test_multiKueueAdapter_SyncJob(t *testing.T) {
 				key:          client.ObjectKeyFromObject(newJob().Obj()),
 				workloadName: "test-workload",
 			},
-			want: want{
-				localJob: newJob().
-					SetAnnotation(workloadslicing.EnabledAnnotationKey, workloadslicing.EnabledAnnotationValue).
-					Condition(runningJobCondition).
-					Obj(),
-				remoteJob: newJob().
-					SetAnnotation(workloadslicing.EnabledAnnotationKey, workloadslicing.EnabledAnnotationValue).
-					PrebuiltWorkloadLabel("test-workload").
-					Condition(runningJobCondition).
-					Obj(),
-			},
+			wantLocalJob: newJob().
+				SetAnnotation(workloadslicing.EnabledAnnotationKey, workloadslicing.EnabledAnnotationValue).
+				Condition(runningJobCondition).
+				Obj(),
+			wantRemoteJob: newJob().
+				SetAnnotation(workloadslicing.EnabledAnnotationKey, workloadslicing.EnabledAnnotationValue).
+				PrebuiltWorkloadLabel("test-workload").
+				Condition(runningJobCondition).
+				Obj(),
 		},
 		"ElasticJob_LocalIsStale": {
 			args: args{
@@ -552,18 +533,16 @@ func Test_multiKueueAdapter_SyncJob(t *testing.T) {
 				key:          client.ObjectKeyFromObject(newJob().Obj()),
 				workloadName: "test-workload",
 			},
-			want: want{
-				localJob: newJob().
-					SetAnnotation(workloadslicing.EnabledAnnotationKey, workloadslicing.EnabledAnnotationValue).
-					Parallelism(2).
-					Condition(runningJobCondition).
-					Obj(),
-				remoteJob: newJob().
-					SetAnnotation(workloadslicing.EnabledAnnotationKey, workloadslicing.EnabledAnnotationValue).
-					PrebuiltWorkloadLabel("test-workload").
-					Condition(runningJobCondition).
-					Obj(),
-			},
+			wantLocalJob: newJob().
+				SetAnnotation(workloadslicing.EnabledAnnotationKey, workloadslicing.EnabledAnnotationValue).
+				Parallelism(2).
+				Condition(runningJobCondition).
+				Obj(),
+			wantRemoteJob: newJob().
+				SetAnnotation(workloadslicing.EnabledAnnotationKey, workloadslicing.EnabledAnnotationValue).
+				PrebuiltWorkloadLabel("test-workload").
+				Condition(runningJobCondition).
+				Obj(),
 		},
 		"ElasticJob_WorkloadNameOnlyChange_EdgeCase": {
 			args: args{
@@ -578,18 +557,16 @@ func Test_multiKueueAdapter_SyncJob(t *testing.T) {
 				key:          client.ObjectKeyFromObject(newJob().Obj()),
 				workloadName: "test-workload-new",
 			},
-			want: want{
-				localJob: newJob().
-					SetAnnotation(workloadslicing.EnabledAnnotationKey, workloadslicing.EnabledAnnotationValue).
-					Condition(runningJobCondition).
-					Obj(),
-				remoteJob: newJob().
-					ResourceVersion("2").
-					SetAnnotation(workloadslicing.EnabledAnnotationKey, workloadslicing.EnabledAnnotationValue).
-					SetAnnotation(constants.PrebuiltWorkloadAnnotation, "test-workload-new").
-					Condition(runningJobCondition).
-					Obj(),
-			},
+			wantLocalJob: newJob().
+				SetAnnotation(workloadslicing.EnabledAnnotationKey, workloadslicing.EnabledAnnotationValue).
+				Condition(runningJobCondition).
+				Obj(),
+			wantRemoteJob: newJob().
+				ResourceVersion("2").
+				SetAnnotation(workloadslicing.EnabledAnnotationKey, workloadslicing.EnabledAnnotationValue).
+				SetAnnotation(constants.PrebuiltWorkloadAnnotation, "test-workload-new").
+				Condition(runningJobCondition).
+				Obj(),
 		},
 		"ElasticJob_RemoteOutOfSync": {
 			args: args{
@@ -606,21 +583,19 @@ func Test_multiKueueAdapter_SyncJob(t *testing.T) {
 				key:          client.ObjectKeyFromObject(newJob().Obj()),
 				workloadName: jobframework.GetWorkloadNameForOwnerWithGVKAndGeneration("test", "", gvk, 0),
 			},
-			want: want{
-				localJob: newJob().
-					SetAnnotation(workloadslicing.EnabledAnnotationKey, workloadslicing.EnabledAnnotationValue).
-					Parallelism(22).
-					Condition(runningJobCondition).
-					Obj(),
-				remoteJob: newJob().
-					ResourceVersion("2").
-					SetAnnotation(workloadslicing.EnabledAnnotationKey, workloadslicing.EnabledAnnotationValue).
-					PrebuiltWorkloadLabel("test-workload").
-					SetAnnotation(constants.PrebuiltWorkloadAnnotation, "job-test-f53b2").
-					Parallelism(22).
-					Condition(runningJobCondition).
-					Obj(),
-			},
+			wantLocalJob: newJob().
+				SetAnnotation(workloadslicing.EnabledAnnotationKey, workloadslicing.EnabledAnnotationValue).
+				Parallelism(22).
+				Condition(runningJobCondition).
+				Obj(),
+			wantRemoteJob: newJob().
+				ResourceVersion("2").
+				SetAnnotation(workloadslicing.EnabledAnnotationKey, workloadslicing.EnabledAnnotationValue).
+				PrebuiltWorkloadLabel("test-workload").
+				SetAnnotation(constants.PrebuiltWorkloadAnnotation, "job-test-f53b2").
+				Parallelism(22).
+				Condition(runningJobCondition).
+				Obj(),
 		},
 		"ElasticJob_RemoteOutOfSync_PatchFailure": {
 			args: args{
@@ -642,19 +617,17 @@ func Test_multiKueueAdapter_SyncJob(t *testing.T) {
 				key:          client.ObjectKeyFromObject(newJob().Obj()),
 				workloadName: jobframework.GetWorkloadNameForOwnerWithGVKAndGeneration("test", "", gvk, 0),
 			},
-			want: want{
-				err: true,
-				localJob: newJob().
-					SetAnnotation(workloadslicing.EnabledAnnotationKey, workloadslicing.EnabledAnnotationValue).
-					Parallelism(22).
-					Condition(runningJobCondition).
-					Obj(),
-				remoteJob: newJob().
-					SetAnnotation(workloadslicing.EnabledAnnotationKey, workloadslicing.EnabledAnnotationValue).
-					PrebuiltWorkloadLabel("test-workload").
-					Condition(runningJobCondition).
-					Obj(),
-			},
+			wantErr: true,
+			wantLocalJob: newJob().
+				SetAnnotation(workloadslicing.EnabledAnnotationKey, workloadslicing.EnabledAnnotationValue).
+				Parallelism(22).
+				Condition(runningJobCondition).
+				Obj(),
+			wantRemoteJob: newJob().
+				SetAnnotation(workloadslicing.EnabledAnnotationKey, workloadslicing.EnabledAnnotationValue).
+				PrebuiltWorkloadLabel("test-workload").
+				Condition(runningJobCondition).
+				Obj(),
 		},
 		// Workaround for Kubernetes 1.36.0/1.36.1 (kubernetes/kubernetes#139281):
 		// when local is suspended and remote is unsuspended+not-finished,
@@ -671,18 +644,16 @@ func Test_multiKueueAdapter_SyncJob(t *testing.T) {
 				remoteClient: fake.NewClientBuilder().WithScheme(schema).WithObjects(newJob().Suspend(false).Active(1).Obj()).Build(),
 				key:          client.ObjectKeyFromObject(newJob().Obj()),
 			},
-			want: want{
-				deferred: true,
-				localJob: newJob().
-					ResourceVersion("2").
-					Condition(batchv1.JobCondition{
-						Type:    batchv1.JobSuspended,
-						Status:  corev1.ConditionTrue,
-						Reason:  "MultiKueueAdapter",
-						Message: "Set by MultiKueue adapter",
-					}).
-					Obj(),
-			},
+			wantDeferred: true,
+			wantLocalJob: newJob().
+				ResourceVersion("2").
+				Condition(batchv1.JobCondition{
+					Type:    batchv1.JobSuspended,
+					Status:  corev1.ConditionTrue,
+					Reason:  "MultiKueueAdapter",
+					Message: "Set by MultiKueue adapter",
+				}).
+				Obj(),
 		},
 		// When JobSuspended=True is already set, no additional patch should occur.
 		"WorkaroundEnabled_AlreadyHasJobSuspendedCondition": {
@@ -699,15 +670,13 @@ func Test_multiKueueAdapter_SyncJob(t *testing.T) {
 				remoteClient: fake.NewClientBuilder().WithScheme(schema).WithObjects(newJob().Suspend(false).Active(1).Obj()).Build(),
 				key:          client.ObjectKeyFromObject(newJob().Obj()),
 			},
-			want: want{
-				deferred: true,
-				localJob: newJob().
-					Condition(batchv1.JobCondition{
-						Type:   batchv1.JobSuspended,
-						Status: corev1.ConditionTrue,
-					}).
-					Obj(),
-			},
+			wantDeferred: true,
+			wantLocalJob: newJob().
+				Condition(batchv1.JobCondition{
+					Type:   batchv1.JobSuspended,
+					Status: corev1.ConditionTrue,
+				}).
+				Obj(),
 		},
 		// When MultiKueueJobSuspendedWorkaroundDisabled is enabled (Kubernetes 1.36.2+),
 		// the adapter must NOT patch JobSuspended=True.
@@ -720,10 +689,8 @@ func Test_multiKueueAdapter_SyncJob(t *testing.T) {
 				remoteClient: fake.NewClientBuilder().WithScheme(schema).WithObjects(newJob().Suspend(false).Active(1).Obj()).Build(),
 				key:          client.ObjectKeyFromObject(newJob().Obj()),
 			},
-			want: want{
-				deferred: true,
-				localJob: newJob().Obj(), // no conditions patched
-			},
+			wantDeferred: true,
+			wantLocalJob: newJob().Obj(), // no conditions patched
 		},
 
 		// Regression test for #11115: when an elastic sync is needed AND the local
@@ -750,9 +717,7 @@ func Test_multiKueueAdapter_SyncJob(t *testing.T) {
 				workloadName: jobframework.GetWorkloadNameForOwnerWithGVKAndGeneration("test", "", gvk, 0),
 			},
 			// localJob/remoteJob left nil: only the deferred flag is asserted here.
-			want: want{
-				deferred: true,
-			},
+			wantDeferred: true,
 		},
 		// Regression tests for re-dispatch scenario where the worker Job restarts
 		// with failed=0 but the manager already has non-zero failed counter.
@@ -772,18 +737,16 @@ func Test_multiKueueAdapter_SyncJob(t *testing.T) {
 					Obj()).Build(),
 				key: client.ObjectKeyFromObject(newJob().Obj()),
 			},
-			want: want{
-				// Manager Job must keep failed=1 (not decrease to 0), and pick up active=2.
-				localJob: newJob().
-					Suspend(false).
-					Failed(1).
-					Active(2).
-					Obj(),
-				remoteJob: newJob().
-					Suspend(false).
-					Active(2).
-					Obj(),
-			},
+			// Manager Job must keep failed=1 (not decrease to 0), and pick up active=2.
+			wantLocalJob: newJob().
+				Suspend(false).
+				Failed(1).
+				Active(2).
+				Obj(),
+			wantRemoteJob: newJob().
+				Suspend(false).
+				Active(2).
+				Obj(),
 		},
 		"RedispatchWithDecreasingFailed_LocalSuspendedRemoteFinished": {
 			args: args{
@@ -800,16 +763,14 @@ func Test_multiKueueAdapter_SyncJob(t *testing.T) {
 					Obj()).Build(),
 				key: client.ObjectKeyFromObject(newJob().Obj()),
 			},
-			want: want{
-				// Manager keeps failed=2 (monotonic) but picks up the Complete condition.
-				localJob: newJob().
-					Failed(2).
-					Condition(batchv1.JobCondition{
-						Type:   batchv1.JobComplete,
-						Status: corev1.ConditionTrue,
-					}).
-					Obj(),
-			},
+			// Manager keeps failed=2 (monotonic) but picks up the Complete condition.
+			wantLocalJob: newJob().
+				Failed(2).
+				Condition(batchv1.JobCondition{
+					Type:   batchv1.JobComplete,
+					Status: corev1.ConditionTrue,
+				}).
+				Obj(),
 		},
 	}
 	for name, tt := range tests {
@@ -843,31 +804,31 @@ func Test_multiKueueAdapter_SyncJob(t *testing.T) {
 				}
 			}
 
-			if tt.want.remoteJob != nil {
-				if tt.want.remoteJob.Labels == nil {
-					tt.want.remoteJob.Labels = make(map[string]string)
+			if tt.wantRemoteJob != nil {
+				if tt.wantRemoteJob.Labels == nil {
+					tt.wantRemoteJob.Labels = make(map[string]string)
 				}
-				if tt.want.remoteJob.Labels[kueue.MultiKueueOriginLabel] == "" {
-					tt.want.remoteJob.Labels[kueue.MultiKueueOriginLabel] = origin
+				if tt.wantRemoteJob.Labels[kueue.MultiKueueOriginLabel] == "" {
+					tt.wantRemoteJob.Labels[kueue.MultiKueueOriginLabel] = origin
 				}
 			}
 
 			// Function call under test with result (deferred, error) assertion.
 			gotDeferred, gotErr := adapter.SyncJob(ctx, tt.args.localClient, tt.args.remoteClient, tt.args.key, tt.args.workloadName, origin)
-			if (gotErr != nil) != tt.want.err {
-				t.Errorf("SyncJob() error = %v, wantErr %v", gotErr, tt.want.err)
+			if (gotErr != nil) != tt.wantErr {
+				t.Errorf("SyncJob() error = %v, wantErr %v", gotErr, tt.wantErr)
 			}
-			if gotDeferred != tt.want.deferred {
-				t.Errorf("SyncJob() deferred = %v, want %v for case %q", gotDeferred, tt.want.deferred, name)
+			if gotDeferred != tt.wantDeferred {
+				t.Errorf("SyncJob() deferred = %v, want %v for case %q", gotDeferred, tt.wantDeferred, name)
 			}
 
 			// Side effect assertion: changes to the local job. Must have (not nil) both the client and the job.
-			if tt.args.localClient != nil && tt.want.localJob != nil {
+			if tt.args.localClient != nil && tt.wantLocalJob != nil {
 				got := &batchv1.Job{}
-				if err := tt.args.localClient.Get(ctx, client.ObjectKeyFromObject(tt.want.localJob), got); err != nil {
+				if err := tt.args.localClient.Get(ctx, client.ObjectKeyFromObject(tt.wantLocalJob), got); err != nil {
 					t.Errorf("SyncJob() unexpected assertion error retrieving local job: %v", err)
 				}
-				if diff := cmp.Diff(tt.want.localJob, got,
+				if diff := cmp.Diff(tt.wantLocalJob, got,
 					cmpopts.EquateEmpty(),
 					cmpopts.IgnoreFields(metav1.ObjectMeta{}, "ResourceVersion"),
 					cmpopts.IgnoreFields(batchv1.JobCondition{}, "LastTransitionTime", "LastProbeTime")); diff != "" {
@@ -875,12 +836,12 @@ func Test_multiKueueAdapter_SyncJob(t *testing.T) {
 				}
 			}
 			// Side effect assertion: changes on the remote job. Must have (not nil) both the client and the job.
-			if tt.args.remoteClient != nil && tt.want.remoteJob != nil {
+			if tt.args.remoteClient != nil && tt.wantRemoteJob != nil {
 				got := &batchv1.Job{}
-				if err := tt.args.remoteClient.Get(ctx, client.ObjectKeyFromObject(tt.want.remoteJob), got); err != nil {
+				if err := tt.args.remoteClient.Get(ctx, client.ObjectKeyFromObject(tt.wantRemoteJob), got); err != nil {
 					t.Errorf("SyncJob() unexpected assertion error retrieving remote job: %v", err)
 				}
-				if diff := cmp.Diff(tt.want.remoteJob, got, cmpopts.EquateEmpty(), cmpopts.IgnoreFields(metav1.ObjectMeta{}, "ResourceVersion")); diff != "" {
+				if diff := cmp.Diff(tt.wantRemoteJob, got, cmpopts.EquateEmpty(), cmpopts.IgnoreFields(metav1.ObjectMeta{}, "ResourceVersion")); diff != "" {
 					t.Errorf("SyncJob() remoteJob (-want,+got):\n%s", diff)
 				}
 			}
