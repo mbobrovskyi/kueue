@@ -330,32 +330,23 @@ func TestValidateOnCreate(t *testing.T) {
 }
 
 func TestValidateOnUpdate(t *testing.T) {
-	type args struct {
-		oldObj *batchv1.Job
-		newObj *batchv1.Job
-
-		// JobWithCustomValidation return values applicable to newObj only.
+	testCases := map[string]struct {
+		oldObj                  *batchv1.Job
+		newObj                  *batchv1.Job
 		customValidationFailure field.ErrorList
 		customValidationError   error
-	}
-	testCases := map[string]struct {
-		args        args
-		wantWarning admission.Warnings // Note: ValidateUpdate always returns nil for admission.Warning.
-		wantError   error
+		wantWarning             admission.Warnings // Note: ValidateUpdate always returns nil for admission.Warning.
+		wantError               error
 	}{
 		"valid request": {
-			args: args{
-				oldObj: utiljob.MakeJob("job", metav1.NamespaceDefault).Queue("queue").Obj(),
-				newObj: utiljob.MakeJob("job", metav1.NamespaceDefault).Queue("queue").Obj(),
-			},
+			oldObj: utiljob.MakeJob("job", metav1.NamespaceDefault).Queue("queue").Obj(),
+			newObj: utiljob.MakeJob("job", metav1.NamespaceDefault).Queue("queue").Obj(),
 		},
 		"invalid request": {
-			args: args{
-				oldObj: utiljob.MakeJob("job", metav1.NamespaceDefault).Queue("queue").Obj(),
-				newObj: utiljob.MakeJob("job", metav1.NamespaceDefault).Suspend(false).Queue("changed").Obj(),
-				customValidationFailure: field.ErrorList{
-					field.Invalid(field.NewPath("metadata.annotations"), field.OmitValueType{}, "custom validation test error"),
-				},
+			oldObj: utiljob.MakeJob("job", metav1.NamespaceDefault).Queue("queue").Obj(),
+			newObj: utiljob.MakeJob("job", metav1.NamespaceDefault).Suspend(false).Queue("changed").Obj(),
+			customValidationFailure: field.ErrorList{
+				field.Invalid(field.NewPath("metadata.annotations"), field.OmitValueType{}, "custom validation test error"),
 			},
 			wantError: field.ErrorList{
 				field.Invalid(field.NewPath("metadata.labels[kueue.x-k8s.io/queue-name]"), kueue.LocalQueueName("changed"), "field is immutable"),
@@ -363,12 +354,10 @@ func TestValidateOnUpdate(t *testing.T) {
 			}.ToAggregate(),
 		},
 		"invalid request custom validation error": {
-			args: args{
-				oldObj:                utiljob.MakeJob("job", metav1.NamespaceDefault).Queue("queue").Obj(),
-				newObj:                utiljob.MakeJob("job", metav1.NamespaceDefault).Suspend(false).Queue("changed").Obj(),
-				customValidationError: field.InternalError(nil, errors.New("test-custom-validation-error")),
-			},
-			wantError: field.InternalError(nil, errors.New("test-custom-validation-error")),
+			oldObj:                utiljob.MakeJob("job", metav1.NamespaceDefault).Queue("queue").Obj(),
+			newObj:                utiljob.MakeJob("job", metav1.NamespaceDefault).Suspend(false).Queue("changed").Obj(),
+			customValidationError: field.InternalError(nil, errors.New("test-custom-validation-error")),
+			wantError:             field.InternalError(nil, errors.New("test-custom-validation-error")),
 		},
 	}
 
@@ -403,8 +392,8 @@ func TestValidateOnUpdate(t *testing.T) {
 			ctx, _ := utiltesting.ContextWithLog(t)
 
 			gotWarn, gotErr := w.ValidateUpdate(ctx,
-				newMockJob(tc.args.oldObj, nil, nil),
-				newMockJob(tc.args.newObj, tc.args.customValidationFailure, tc.args.customValidationError))
+				newMockJob(tc.oldObj, nil, nil),
+				newMockJob(tc.newObj, tc.customValidationFailure, tc.customValidationError))
 			if diff := cmp.Diff(tc.wantError, gotErr, cmpopts.IgnoreFields(field.Error{}, "BadValue")); diff != "" {
 				t.Errorf("validate create err mismatch (-want +got):\n%s", diff)
 			}

@@ -244,38 +244,30 @@ func TestPatchStatus(t *testing.T) {
 		Message:            "By test",
 	}
 
-	type args struct {
-		wl     *kueue.Workload
-		update func(wl *kueue.Workload) (bool, error)
-		opts   []PatchStatusOption
-	}
-
 	tests := map[string]struct {
 		skipApplyPatch bool
 		skipMergePatch bool
 		conflict       bool
-		args           args
+		wl             *kueue.Workload
+		update         func(wl *kueue.Workload) (bool, error)
+		opts           []PatchStatusOption
 		wantWorkload   *kueue.Workload
 		wantErr        error
 	}{
 		"update returns true": {
-			args: args{
-				wl: baseWl.DeepCopy(),
-				update: func(wl *kueue.Workload) (bool, error) {
-					apimeta.SetStatusCondition(&wl.Status.Conditions, baseCond)
-					return true, nil
-				},
+			wl: baseWl.DeepCopy(),
+			update: func(wl *kueue.Workload) (bool, error) {
+				apimeta.SetStatusCondition(&wl.Status.Conditions, baseCond)
+				return true, nil
 			},
 			wantWorkload: baseWl.Clone().ResourceVersion("3").Condition(baseCond).Obj(),
 		},
 		"update returns true with conflict error": {
 			conflict: true,
-			args: args{
-				wl: baseWl.DeepCopy(),
-				update: func(wl *kueue.Workload) (bool, error) {
-					apimeta.SetStatusCondition(&wl.Status.Conditions, baseCond)
-					return true, nil
-				},
+			wl:       baseWl.DeepCopy(),
+			update: func(wl *kueue.Workload) (bool, error) {
+				apimeta.SetStatusCondition(&wl.Status.Conditions, baseCond)
+				return true, nil
 			},
 			wantWorkload: baseWl.Clone().ResourceVersion("3").Obj(),
 			wantErr:      errTestConflict,
@@ -283,87 +275,73 @@ func TestPatchStatus(t *testing.T) {
 		"update returns true with conflict error and WithLooseOnApply options": {
 			skipMergePatch: true,
 			conflict:       true,
-			args: args{
-				wl: baseWl.DeepCopy(),
-				update: func(wl *kueue.Workload) (bool, error) {
-					apimeta.SetStatusCondition(&wl.Status.Conditions, baseCond)
-					return true, nil
-				},
-				opts: []PatchStatusOption{WithLooseOnApply()},
+			wl:             baseWl.DeepCopy(),
+			update: func(wl *kueue.Workload) (bool, error) {
+				apimeta.SetStatusCondition(&wl.Status.Conditions, baseCond)
+				return true, nil
 			},
+			opts:         []PatchStatusOption{WithLooseOnApply()},
 			wantWorkload: baseWl.Clone().ResourceVersion("4").Condition(baseCond).Obj(),
 		},
 		"update returns true with conflict error and WithRetryOnConflict options": {
 			skipApplyPatch: true,
 			conflict:       true,
-			args: args{
-				wl: baseWl.DeepCopy(),
-				update: func(wl *kueue.Workload) (bool, error) {
-					apimeta.SetStatusCondition(&wl.Status.Conditions, baseCond)
-					return true, nil
-				},
-				opts: []PatchStatusOption{WithRetryOnConflict()},
+			wl:             baseWl.DeepCopy(),
+			update: func(wl *kueue.Workload) (bool, error) {
+				apimeta.SetStatusCondition(&wl.Status.Conditions, baseCond)
+				return true, nil
 			},
+			opts:         []PatchStatusOption{WithRetryOnConflict()},
 			wantWorkload: baseWl.Clone().ResourceVersion("4").Condition(baseCond).Obj(),
 		},
 		"update returns true with conflict error and WithLooseOnApply then WithStrictApply options": {
 			skipMergePatch: true,
 			conflict:       true,
-			args: args{
-				wl: baseWl.DeepCopy(),
-				update: func(wl *kueue.Workload) (bool, error) {
-					apimeta.SetStatusCondition(&wl.Status.Conditions, baseCond)
-					return true, nil
-				},
-				opts: []PatchStatusOption{WithLooseOnApply(), WithStrictApply()},
+			wl:             baseWl.DeepCopy(),
+			update: func(wl *kueue.Workload) (bool, error) {
+				apimeta.SetStatusCondition(&wl.Status.Conditions, baseCond)
+				return true, nil
 			},
+			opts:         []PatchStatusOption{WithLooseOnApply(), WithStrictApply()},
 			wantWorkload: baseWl.Clone().ResourceVersion("3").Obj(),
 			wantErr:      errTestConflict,
 		},
 		"update returns true with conflict error and StrictPatch cleared then WithStrictPatch options": {
 			skipApplyPatch: true,
 			conflict:       true,
-			args: args{
-				wl: baseWl.DeepCopy(),
-				update: func(wl *kueue.Workload) (bool, error) {
-					apimeta.SetStatusCondition(&wl.Status.Conditions, baseCond)
-					return true, nil
-				},
-				opts: []PatchStatusOption{func(o *patchStatusOptions) { o.StrictPatch = false }, WithStrictPatch()},
+			wl:             baseWl.DeepCopy(),
+			update: func(wl *kueue.Workload) (bool, error) {
+				apimeta.SetStatusCondition(&wl.Status.Conditions, baseCond)
+				return true, nil
 			},
+			opts:         []PatchStatusOption{func(o *patchStatusOptions) { o.StrictPatch = false }, WithStrictPatch()},
 			wantWorkload: baseWl.Clone().ResourceVersion("3").Obj(),
 			wantErr:      errTestConflict,
 		},
 		"update returns false": {
-			args: args{
-				wl: baseWl.DeepCopy(),
-				update: func(wl *kueue.Workload) (bool, error) {
-					apimeta.SetStatusCondition(&wl.Status.Conditions, baseCond)
-					return false, nil
-				},
+			wl: baseWl.DeepCopy(),
+			update: func(wl *kueue.Workload) (bool, error) {
+				apimeta.SetStatusCondition(&wl.Status.Conditions, baseCond)
+				return false, nil
 			},
 			wantWorkload: baseWl.DeepCopy(),
 		},
 		"update returns true with not found error": {
 			conflict: true,
-			args: args{
-				wl: baseWl.DeepCopy(),
-				update: func(wl *kueue.Workload) (bool, error) {
-					apimeta.SetStatusCondition(&wl.Status.Conditions, baseCond)
-					return true, errTestNotFound
-				},
+			wl:       baseWl.DeepCopy(),
+			update: func(wl *kueue.Workload) (bool, error) {
+				apimeta.SetStatusCondition(&wl.Status.Conditions, baseCond)
+				return true, errTestNotFound
 			},
 			wantWorkload: baseWl.DeepCopy(),
 			wantErr:      errTestNotFound,
 		},
 		"update returns false with not found error": {
 			conflict: true,
-			args: args{
-				wl: baseWl.DeepCopy(),
-				update: func(wl *kueue.Workload) (bool, error) {
-					apimeta.SetStatusCondition(&wl.Status.Conditions, baseCond)
-					return false, errTestNotFound
-				},
+			wl:       baseWl.DeepCopy(),
+			update: func(wl *kueue.Workload) (bool, error) {
+				apimeta.SetStatusCondition(&wl.Status.Conditions, baseCond)
+				return false, errTestNotFound
 			},
 			wantWorkload: baseWl.DeepCopy(),
 			wantErr:      errTestNotFound,
@@ -385,7 +363,7 @@ func TestPatchStatus(t *testing.T) {
 
 				features.SetFeatureGateDuringTest(t, features.WorkloadRequestUseMergePatch, useMergePatch)
 				ctx, _ := utiltesting.ContextWithLog(t)
-				wl := tc.args.wl.DeepCopy()
+				wl := tc.wl.DeepCopy()
 				patched := false
 
 				cl := utiltesting.NewClientBuilder().
@@ -429,7 +407,7 @@ func TestPatchStatus(t *testing.T) {
 					}).
 					Build()
 
-				gotErr := PatchStatus(ctx, cl, wl, "test-owner", tc.args.update, tc.args.opts...)
+				gotErr := PatchStatus(ctx, cl, wl, "test-owner", tc.update, tc.opts...)
 				if diff := cmp.Diff(tc.wantErr, gotErr); diff != "" {
 					t.Errorf("Unexpected error (-want/+got)\n%s", diff)
 				}
@@ -462,56 +440,46 @@ func TestPatchAdmissionStatus(t *testing.T) {
 		Message:            "By test",
 	}
 
-	type args struct {
-		wl     *kueue.Workload
-		update func(wl *kueue.Workload) (bool, error)
-		opts   []PatchStatusOption
-	}
-
 	tests := map[string]struct {
 		skipApplyPatch bool
 		skipMergePatch bool
 		conflict       bool
-		args           args
+		wl             *kueue.Workload
+		update         func(wl *kueue.Workload) (bool, error)
+		opts           []PatchStatusOption
 		wantWorkload   *kueue.Workload
 		wantErr        error
 	}{
 		"update returns true": {
-			args: args{
-				wl: baseWl.DeepCopy(),
-				update: func(wl *kueue.Workload) (bool, error) {
-					apimeta.SetStatusCondition(&wl.Status.Conditions, baseCond)
-					return true, nil
-				},
+			wl: baseWl.DeepCopy(),
+			update: func(wl *kueue.Workload) (bool, error) {
+				apimeta.SetStatusCondition(&wl.Status.Conditions, baseCond)
+				return true, nil
 			},
 			wantWorkload: baseWl.Clone().ResourceVersion("3").Condition(baseCond).Obj(),
 		},
 		"update returns true with unmanaged condition": {
 			skipMergePatch: true,
-			args: args{
-				wl: baseWl.DeepCopy(),
-				update: func(wl *kueue.Workload) (bool, error) {
-					apimeta.SetStatusCondition(&wl.Status.Conditions, metav1.Condition{
-						Type:               "TestCondition",
-						Status:             metav1.ConditionTrue,
-						ObservedGeneration: 1,
-						LastTransitionTime: metav1.NewTime(now),
-						Reason:             "By test",
-						Message:            "By test",
-					})
-					return true, nil
-				},
+			wl:             baseWl.DeepCopy(),
+			update: func(wl *kueue.Workload) (bool, error) {
+				apimeta.SetStatusCondition(&wl.Status.Conditions, metav1.Condition{
+					Type:               "TestCondition",
+					Status:             metav1.ConditionTrue,
+					ObservedGeneration: 1,
+					LastTransitionTime: metav1.NewTime(now),
+					Reason:             "By test",
+					Message:            "By test",
+				})
+				return true, nil
 			},
 			wantWorkload: baseWl.Clone().ResourceVersion("3").Obj(),
 		},
 		"update returns true with conflict error": {
 			conflict: true,
-			args: args{
-				wl: baseWl.DeepCopy(),
-				update: func(wl *kueue.Workload) (bool, error) {
-					apimeta.SetStatusCondition(&wl.Status.Conditions, baseCond)
-					return true, nil
-				},
+			wl:       baseWl.DeepCopy(),
+			update: func(wl *kueue.Workload) (bool, error) {
+				apimeta.SetStatusCondition(&wl.Status.Conditions, baseCond)
+				return true, nil
 			},
 			wantWorkload: baseWl.Clone().ResourceVersion("3").Obj(),
 			wantErr:      errTestConflict,
@@ -519,87 +487,73 @@ func TestPatchAdmissionStatus(t *testing.T) {
 		"update returns true with conflict error and WithLooseOnApply options": {
 			skipMergePatch: true,
 			conflict:       true,
-			args: args{
-				wl: baseWl.DeepCopy(),
-				update: func(wl *kueue.Workload) (bool, error) {
-					apimeta.SetStatusCondition(&wl.Status.Conditions, baseCond)
-					return true, nil
-				},
-				opts: []PatchStatusOption{WithLooseOnApply()},
+			wl:             baseWl.DeepCopy(),
+			update: func(wl *kueue.Workload) (bool, error) {
+				apimeta.SetStatusCondition(&wl.Status.Conditions, baseCond)
+				return true, nil
 			},
+			opts:         []PatchStatusOption{WithLooseOnApply()},
 			wantWorkload: baseWl.Clone().ResourceVersion("4").Condition(baseCond).Obj(),
 		},
 		"update returns true with conflict error and WithRetryOnConflict options": {
 			skipApplyPatch: true,
 			conflict:       true,
-			args: args{
-				wl: baseWl.DeepCopy(),
-				update: func(wl *kueue.Workload) (bool, error) {
-					apimeta.SetStatusCondition(&wl.Status.Conditions, baseCond)
-					return true, nil
-				},
-				opts: []PatchStatusOption{WithRetryOnConflict()},
+			wl:             baseWl.DeepCopy(),
+			update: func(wl *kueue.Workload) (bool, error) {
+				apimeta.SetStatusCondition(&wl.Status.Conditions, baseCond)
+				return true, nil
 			},
+			opts:         []PatchStatusOption{WithRetryOnConflict()},
 			wantWorkload: baseWl.Clone().ResourceVersion("4").Condition(baseCond).Obj(),
 		},
 		"update returns true with conflict error and WithLooseOnApply then WithStrictApply options": {
 			skipMergePatch: true,
 			conflict:       true,
-			args: args{
-				wl: baseWl.DeepCopy(),
-				update: func(wl *kueue.Workload) (bool, error) {
-					apimeta.SetStatusCondition(&wl.Status.Conditions, baseCond)
-					return true, nil
-				},
-				opts: []PatchStatusOption{WithLooseOnApply(), WithStrictApply()},
+			wl:             baseWl.DeepCopy(),
+			update: func(wl *kueue.Workload) (bool, error) {
+				apimeta.SetStatusCondition(&wl.Status.Conditions, baseCond)
+				return true, nil
 			},
+			opts:         []PatchStatusOption{WithLooseOnApply(), WithStrictApply()},
 			wantWorkload: baseWl.Clone().ResourceVersion("3").Obj(),
 			wantErr:      errTestConflict,
 		},
 		"update returns true with conflict error and StrictPatch cleared then WithStrictPatch options": {
 			skipApplyPatch: true,
 			conflict:       true,
-			args: args{
-				wl: baseWl.DeepCopy(),
-				update: func(wl *kueue.Workload) (bool, error) {
-					apimeta.SetStatusCondition(&wl.Status.Conditions, baseCond)
-					return true, nil
-				},
-				opts: []PatchStatusOption{func(o *patchStatusOptions) { o.StrictPatch = false }, WithStrictPatch()},
+			wl:             baseWl.DeepCopy(),
+			update: func(wl *kueue.Workload) (bool, error) {
+				apimeta.SetStatusCondition(&wl.Status.Conditions, baseCond)
+				return true, nil
 			},
+			opts:         []PatchStatusOption{func(o *patchStatusOptions) { o.StrictPatch = false }, WithStrictPatch()},
 			wantWorkload: baseWl.Clone().ResourceVersion("3").Obj(),
 			wantErr:      errTestConflict,
 		},
 		"update returns false": {
-			args: args{
-				wl: baseWl.DeepCopy(),
-				update: func(wl *kueue.Workload) (bool, error) {
-					apimeta.SetStatusCondition(&wl.Status.Conditions, baseCond)
-					return false, nil
-				},
+			wl: baseWl.DeepCopy(),
+			update: func(wl *kueue.Workload) (bool, error) {
+				apimeta.SetStatusCondition(&wl.Status.Conditions, baseCond)
+				return false, nil
 			},
 			wantWorkload: baseWl.DeepCopy(),
 		},
 		"update returns true with not found error": {
 			conflict: true,
-			args: args{
-				wl: baseWl.DeepCopy(),
-				update: func(wl *kueue.Workload) (bool, error) {
-					apimeta.SetStatusCondition(&wl.Status.Conditions, baseCond)
-					return true, errTestNotFound
-				},
+			wl:       baseWl.DeepCopy(),
+			update: func(wl *kueue.Workload) (bool, error) {
+				apimeta.SetStatusCondition(&wl.Status.Conditions, baseCond)
+				return true, errTestNotFound
 			},
 			wantWorkload: baseWl.DeepCopy(),
 			wantErr:      errTestNotFound,
 		},
 		"update returns false with not found error": {
 			conflict: true,
-			args: args{
-				wl: baseWl.DeepCopy(),
-				update: func(wl *kueue.Workload) (bool, error) {
-					apimeta.SetStatusCondition(&wl.Status.Conditions, baseCond)
-					return false, errTestNotFound
-				},
+			wl:       baseWl.DeepCopy(),
+			update: func(wl *kueue.Workload) (bool, error) {
+				apimeta.SetStatusCondition(&wl.Status.Conditions, baseCond)
+				return false, errTestNotFound
 			},
 			wantWorkload: baseWl.DeepCopy(),
 			wantErr:      errTestNotFound,
@@ -621,7 +575,7 @@ func TestPatchAdmissionStatus(t *testing.T) {
 
 				features.SetFeatureGateDuringTest(t, features.WorkloadRequestUseMergePatch, useMergePatch)
 				ctx, _ := utiltesting.ContextWithLog(t)
-				wl := tc.args.wl.DeepCopy()
+				wl := tc.wl.DeepCopy()
 				patched := false
 
 				cl := utiltesting.NewClientBuilder().
@@ -665,7 +619,7 @@ func TestPatchAdmissionStatus(t *testing.T) {
 					}).
 					Build()
 
-				gotErr := PatchAdmissionStatus(ctx, cl, wl, fakeClock, tc.args.update, tc.args.opts...)
+				gotErr := PatchAdmissionStatus(ctx, cl, wl, fakeClock, tc.update, tc.opts...)
 				if diff := cmp.Diff(tc.wantErr, gotErr); diff != "" {
 					t.Errorf("Unexpected error (-want/+got)\n%s", diff)
 				}
