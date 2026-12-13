@@ -82,3 +82,13 @@ func quantityEqual(m dsl.Matcher) {
 		Suggest(`!$q.Equal($r)`).
 		Report(`use !$q.Equal($r) instead of comparing Cmp with 0`)
 }
+
+// workloadConditionsWithoutMessage reports ExpectWorkloadToHaveConditions
+// called with condition literals where none sets a Message. Then the helper
+// only checks type, status and reason, which a utiltesting.HaveCondition*
+// matcher already does, so keep one way to write that check.
+func workloadConditionsWithoutMessage(m dsl.Matcher) {
+	m.Match(`behavioral.ExpectWorkloadToHaveConditions($_, $_, $_, $*conds)`).
+		Where(m["conds"].Text.Matches(`^metav1\.Condition\{`) && !m["conds"].Text.Matches(`\bMessage:`)).
+		Report(`set Message in a condition, or check type, status and reason with a utiltesting.HaveCondition* matcher`)
+}

@@ -21,12 +21,12 @@ import (
 	"github.com/onsi/gomega"
 	corev1 "k8s.io/api/core/v1"
 	"k8s.io/apimachinery/pkg/api/resource"
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 
 	config "sigs.k8s.io/kueue/apis/config/v1beta2"
 	kueue "sigs.k8s.io/kueue/apis/kueue/v1beta2"
 	"sigs.k8s.io/kueue/pkg/features"
+	utiltesting "sigs.k8s.io/kueue/pkg/util/testing"
 	utiltestingapi "sigs.k8s.io/kueue/pkg/util/testing/v1beta2"
 	"sigs.k8s.io/kueue/test/util/behavioral"
 )
@@ -150,11 +150,10 @@ var _ = ginkgo.Describe("Scheduler with fair sharing within-ClusterQueue fallbac
 		behavioral.MustCreate(ctx, k8sClient, pHigh)
 
 		behavioral.ExpectWorkloadsToBePreempted(ctx, k8sClient, pLow)
-		behavioral.ExpectWorkloadToHaveConditions(ctx, k8sClient, client.ObjectKeyFromObject(pLow), metav1.Condition{
-			Type:   kueue.WorkloadPreempted,
-			Status: metav1.ConditionTrue,
-			Reason: kueue.InClusterQueueReason,
-		})
+		gomega.Eventually(func(g gomega.Gomega) {
+			g.Expect(k8sClient.Get(ctx, client.ObjectKeyFromObject(pLow), pLow)).To(gomega.Succeed())
+			g.Expect(pLow.Status.Conditions).To(utiltesting.HaveConditionStatusTrueAndReason(kueue.WorkloadPreempted, kueue.InClusterQueueReason))
+		}, behavioral.Timeout, behavioral.Interval).Should(gomega.Succeed())
 		behavioral.ExpectPreemptedWorkloadsTotalMetric(preemptorCQ.Name, kueue.InClusterQueueReason, 1)
 		behavioral.ExpectPreemptedWorkloadsTotalMetric(preemptorCQ.Name, kueue.InCohortFairSharingReason, 0)
 
@@ -181,11 +180,10 @@ var _ = ginkgo.Describe("Scheduler with fair sharing within-ClusterQueue fallbac
 		behavioral.MustCreate(ctx, k8sClient, pHigh)
 
 		behavioral.ExpectWorkloadsToBePreempted(ctx, k8sClient, pLow)
-		behavioral.ExpectWorkloadToHaveConditions(ctx, k8sClient, client.ObjectKeyFromObject(pLow), metav1.Condition{
-			Type:   kueue.WorkloadPreempted,
-			Status: metav1.ConditionTrue,
-			Reason: kueue.InClusterQueueReason,
-		})
+		gomega.Eventually(func(g gomega.Gomega) {
+			g.Expect(k8sClient.Get(ctx, client.ObjectKeyFromObject(pLow), pLow)).To(gomega.Succeed())
+			g.Expect(pLow.Status.Conditions).To(utiltesting.HaveConditionStatusTrueAndReason(kueue.WorkloadPreempted, kueue.InClusterQueueReason))
+		}, behavioral.Timeout, behavioral.Interval).Should(gomega.Succeed())
 
 		behavioral.FinishEvictionForWorkloads(ctx, k8sClient, pLow)
 		behavioral.ExpectWorkloadsToBeAdmitted(ctx, k8sClient, pHigh)

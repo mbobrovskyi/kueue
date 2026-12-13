@@ -2009,13 +2009,10 @@ var _ = ginkgo.Describe("Workload controller with resource retention", func() {
 				probeWl := utiltestingapi.MakeWorkload("probe-wl", ns.Name).Queue("missing-queue").
 					Request(corev1.ResourceCPU, "1").Obj()
 				gomega.Expect(k8sClient.Create(ctx, probeWl)).To(gomega.Succeed())
-				behavioral.ExpectWorkloadToHaveConditions(ctx, k8sClient, client.ObjectKeyFromObject(probeWl),
-					metav1.Condition{
-						Type:   kueue.WorkloadQuotaReserved,
-						Status: metav1.ConditionFalse,
-						Reason: kueue.WorkloadQuotaReservedReasonMisconfigured,
-					},
-				)
+				gomega.Eventually(func(g gomega.Gomega) {
+					g.Expect(k8sClient.Get(ctx, client.ObjectKeyFromObject(probeWl), probeWl)).To(gomega.Succeed())
+					g.Expect(probeWl.Status.Conditions).To(utiltesting.HaveConditionStatusFalseAndReason(kueue.WorkloadQuotaReserved, kueue.WorkloadQuotaReservedReasonMisconfigured))
+				}, behavioral.Timeout, behavioral.Interval).Should(gomega.Succeed())
 				behavioral.ExpectObjectToBeDeleted(ctx, k8sClient, probeWl, true)
 			})
 
