@@ -1,0 +1,24 @@
+OWNERS_ALIASES
+  h_47cee5fa694435 28-29
+pkg/controller/admissionchecks/multikueue/OWNERS
+  h_47cee5fa694435 5-6
+site/OWNERS
+  h_47cee5fa694435 42-45
+site/static/examples/multikueue/OWNERS
+  h_47cee5fa694435 1-4
+test/e2e/multikueue/OWNERS
+  h_47cee5fa694435 1-4
+test/integration/multikueue/OWNERS
+  h_47cee5fa694435 1-4
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "9b7446eb3d9bd3a4cf309a8e03b1acbde80cc0a1",
+  "prompts": {},
+  "humans": {
+    "h_47cee5fa694435": {
+      "author": "Mykhailo Bobrovskyi <mikhail.bobrovsky@gmail.com>"
+    }
+  }
+}
