@@ -1,0 +1,25 @@
+site/OWNERS
+  s_617e04e9b60285::t_f0e618b43f0c43 49-50
+site/static/examples/multikueue/OWNERS
+  s_617e04e9b60285::t_ac4e68058de64c 3-4
+test/e2e/multikueue/OWNERS
+  s_617e04e9b60285::t_b7dd08e78e32c0 3-4
+test/integration/multikueue/OWNERS
+  s_617e04e9b60285::t_ec1b729ca30d93 3-4
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "6c46da904fbc63686c69ffc95356071980600b69",
+  "prompts": {},
+  "sessions": {
+    "s_617e04e9b60285": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "24c660d2-951b-4080-b9da-39419ba0dba8",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Mykhailo Bobrovskyi <mikhail.bobrovsky@gmail.com>"
+    }
+  }
+}
