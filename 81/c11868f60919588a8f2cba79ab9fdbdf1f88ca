@@ -1,0 +1,25 @@
+ENVIRONMENT_DEPENDENCIES_POLICY.md
+  s_0027df92d602ea::t_806ac46fa16412 141-142
+Makefile
+  s_0027df92d602ea::t_7e708ef0c3788b 269,296
+hack/testing/image-build_test.py
+  s_0027df92d602ea::t_e0fcd19a675ec3 54,88-89,91
+site/content/en/community/contribution_guidelines/development.md
+  s_0027df92d602ea::t_0a0345731d3799 22
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "81c11868f60919588a8f2cba79ab9fdbdf1f88ca",
+  "prompts": {},
+  "sessions": {
+    "s_0027df92d602ea": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "f25bb7a3-a113-4629-a6d8-1ccdb17df99e",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Mykhailo Bobrovskyi <mikhail.bobrovsky@gmail.com>"
+    }
+  }
+}
