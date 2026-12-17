@@ -1,0 +1,33 @@
+hack/releasing/promote_pull.sh
+  s_d7b1c9193d86e0::t_a91135640e857e 348
+hack/releasing/wait_for_images.sh
+  s_d7b1c9193d86e0::t_7e8939e94135dc 140,153
+hack/utils.sh
+  s_d7b1c9193d86e0::t_1dcb4ba6047293 75-84,89-90,101-106
+site/content/en/docs/satellite-projects.md
+  s_d7b1c9193d86e0::t_56d0628b26ab59 15,17,22,24-28
+site/content/en/v0.20/docs/satellite-projects.md
+  s_d7b1c9193d86e0::t_e1790d8429ed71 17
+site/content/en/v0.21/docs/satellite-projects.md
+  s_d7b1c9193d86e0::t_4ac9306ca63cc2 17
+test/helm/README.md
+  s_d7b1c9193d86e0::t_cb087cc61953d7 5-9
+test/helm/harness_test.go
+  s_d7b1c9193d86e0::t_73131546881303 19-21
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "1e481b0b5c6a2acccc373f190e7fd8d07729f26e",
+  "prompts": {},
+  "sessions": {
+    "s_d7b1c9193d86e0": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "ad991d9b-c19a-48c1-88c8-5135c14a2f92",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Mykhailo Bobrovskyi <mikhail.bobrovsky@gmail.com>"
+    }
+  }
+}
