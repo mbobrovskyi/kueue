@@ -1,0 +1,19 @@
+site/static/v0.21/examples/multikueue/dev/setup-kind-multikueue-tas.sh
+  s_73ce1508b5ad02::t_d22a8e579f18e7 55,63
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "5a737980aed8ed2c8fafd966e3a3c433e22706ba",
+  "prompts": {},
+  "sessions": {
+    "s_73ce1508b5ad02": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "14cd81bd-9cc0-48e4-aac2-a9410e373bda",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Mykhailo Bobrovskyi <mikhail.bobrovsky@gmail.com>"
+    }
+  }
+}
