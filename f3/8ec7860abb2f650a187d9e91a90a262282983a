@@ -1,0 +1,20 @@
+pkg/controller/jobs/job/job_multikueue_adapter_test.go
+  s_1c52bf9b2c441d::t_68785b15b60510 734
+  s_1c52bf9b2c441d::t_25338c74cf263e 369-370,373-383,386-387,390-399,402-410,413-424,427-439,442-457,460-476,479-498,501-522,525-544,547-571,574-601,608-623,627,634-654,657-676,682,687,692,694,702,710-712,714-715,720-722,724-725,729,731,739,741,744
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "f38ec7860abb2f650a187d9e91a90a262282983a",
+  "prompts": {},
+  "sessions": {
+    "s_1c52bf9b2c441d": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "1c5cd750-1f4a-4f19-b8c7-3f3df002f534",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Mykhailo Bobrovskyi <mikhail.bobrovsky@gmail.com>"
+    }
+  }
+}
