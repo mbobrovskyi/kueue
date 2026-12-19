@@ -1,0 +1,24 @@
+test/integration/multikueue/jobs_test.go
+  s_78024ed5191e04::t_a259e48fab45bc 338-341,441,1503-1506
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "4a0d62b760918caecafe06a76cfa3c7d50fca646",
+  "prompts": {},
+  "humans": {
+    "h_47cee5fa694435": {
+      "author": "Mykhailo Bobrovskyi <mikhail.bobrovsky@gmail.com>"
+    }
+  },
+  "sessions": {
+    "s_78024ed5191e04": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "854a3843-a306-4044-a604-0290aeda6b26",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Mykhailo Bobrovskyi <mikhail.bobrovsky@gmail.com>"
+    }
+  }
+}
