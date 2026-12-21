@@ -1,0 +1,27 @@
+site/content/en/v0.18/docs/tasks/run/python_jobs.md
+  s_b3feb1aea9573e::t_48ff08dd2b611a 29
+site/content/en/v0.19/docs/tasks/run/python_jobs.md
+  s_b3feb1aea9573e::t_68565eb86bf38c 27
+site/content/zh-CN/docs/tasks/run/python_jobs.md
+  s_b3feb1aea9573e::t_7e8033d68654fc 25
+site/content/zh-CN/v0.18/docs/tasks/run/python_jobs.md
+  s_b3feb1aea9573e::t_968641f7c40e65 28
+site/content/zh-CN/v0.19/docs/tasks/run/python_jobs.md
+  s_b3feb1aea9573e::t_3d9d477bad98eb 25
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "3a046bd6c9998f546f171945855366dadfbaafd4",
+  "prompts": {},
+  "sessions": {
+    "s_b3feb1aea9573e": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "b42b2839-611c-49b4-b318-6c9ff13d5850",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Mykhailo Bobrovskyi <mikhail.bobrovsky@gmail.com>"
+    }
+  }
+}
