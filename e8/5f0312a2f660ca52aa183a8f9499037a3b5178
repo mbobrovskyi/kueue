@@ -1,0 +1,16 @@
+site/content/en/v0.19/docs/tasks/run/python_jobs.md
+  h_47cee5fa694435 27
+site/content/zh-CN/v0.19/docs/tasks/run/python_jobs.md
+  h_47cee5fa694435 25
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "e85f0312a2f660ca52aa183a8f9499037a3b5178",
+  "prompts": {},
+  "humans": {
+    "h_47cee5fa694435": {
+      "author": "Mykhailo Bobrovskyi <mikhail.bobrovsky@gmail.com>"
+    }
+  }
+}
