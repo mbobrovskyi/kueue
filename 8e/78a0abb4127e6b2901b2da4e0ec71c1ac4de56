@@ -1,0 +1,19 @@
+hack/dump_cache.sh
+  s_127192380d3fab::t_f89b6004aa6d79 25
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "8e78a0abb4127e6b2901b2da4e0ec71c1ac4de56",
+  "prompts": {},
+  "sessions": {
+    "s_127192380d3fab": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "8a7e8ace-952a-41bc-b11a-dfb3f0d71bf9",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Mykhailo Bobrovskyi <mikhail.bobrovsky@gmail.com>"
+    }
+  }
+}
