@@ -1,0 +1,25 @@
+hack/make/deps.mk
+  s_4378f34d7cf946::t_ce0865fc570280 57
+hack/tools/go.mod
+  s_4378f34d7cf946::t_491f08113019ba 25,78-80,85,121,123-125,127-129,131,133,136-140,523
+hack/tools/go.sum
+  s_4378f34d7cf946::t_f2675c76c5cd46 88-89,101-108,121-122,213-214,217-222,225-230,233-234,237-238,243-252,320-321,638-639,877-878,1746-1747
+hack/tools/pinversion.go
+  s_4378f34d7cf946::t_5c15bb05b2b4be 23
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "81793c16e28416866a1bdf9cab149c41b7840387",
+  "prompts": {},
+  "sessions": {
+    "s_4378f34d7cf946": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a2a6370e-0d81-4b14-a4dd-63c1e0830ab2",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Mykhailo Bobrovskyi <mikhail.bobrovsky@gmail.com>"
+    }
+  }
+}
