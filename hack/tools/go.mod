@@ -23,7 +23,7 @@ tool (
 
 require (
 	github.com/cert-manager/cert-manager v1.21.3
-	github.com/gohugoio/hugo v0.172.3
+	github.com/gohugoio/hugo v0.172.4
 	github.com/golangci/golangci-lint/v2 v2.16.0
 	github.com/google/go-cmp v0.7.0
 	github.com/helm-unittest/helm-unittest v1.3.0
@@ -144,7 +144,7 @@ require (
 	github.com/bep/debounce v1.2.1 // indirect
 	github.com/bep/gitmap v1.9.0 // indirect
 	github.com/bep/goat v0.5.0 // indirect
-	github.com/bep/godartsass/v2 v2.5.0 // indirect
+	github.com/bep/godartsass/v2 v2.6.0 // indirect
 	github.com/bep/golocales v0.4.0 // indirect
 	github.com/bep/goportabletext v0.2.0 // indirect
 	github.com/bep/helpers v0.12.0 // indirect
