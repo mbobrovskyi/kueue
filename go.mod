@@ -12,7 +12,7 @@ require (
 	github.com/kubeflow/spark-operator/v2 v2.6.0-rc.0.0.20261208213016-11f41d7c19a3
 	github.com/kubeflow/trainer/v2 v2.4.0
 	github.com/kubeflow/training-operator v1.9.4
-	github.com/onsi/ginkgo/v2 v2.39.0
+	github.com/onsi/ginkgo/v2 v2.39.1
 	github.com/onsi/gomega v1.47.1
 	github.com/open-policy-agent/cert-controller v0.16.0
 	github.com/project-codeflare/appwrapper v1.2.3
