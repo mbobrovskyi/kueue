@@ -1,0 +1,19 @@
+Makefile
+  s_d5319eb7d804c6::t_02168c220f817e 472-473
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "26e22a2ce9a418e8771c765c8972027dd235a9d3",
+  "prompts": {},
+  "sessions": {
+    "s_d5319eb7d804c6": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "ee06b831-56a0-4654-9463-b9a2dfc7f872",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Mykhailo Bobrovskyi <mikhail.bobrovsky@gmail.com>"
+    }
+  }
+}
